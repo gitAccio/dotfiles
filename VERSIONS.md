@@ -19,6 +19,7 @@
 - waypaper 2.9-1
 - swaybg 1.2.2-1.1
 - swayidle 1.9.1-1.1
+- qimgv 1:1.0.3alpha-1
 - brightnessctl 0.5.1-3
 - xfce-polkit 0.3-1
 - libnotify 0.8.9-1.1

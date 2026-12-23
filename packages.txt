@@ -19,8 +19,9 @@ nwg-clipman
 waypaper
 swaybg
 swayidle
+qimgv
 brightnessctl
-polkit-gnome
+xfce-polkit
 libnotify
 mangobar-git
 mangowm-git

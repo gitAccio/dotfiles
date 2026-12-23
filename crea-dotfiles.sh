@@ -6,7 +6,7 @@ REPO="$HOME/dotfiles"
 SRC="$HOME/vibepanel-wifi"
 mkdir -p "$REPO/config" "$REPO/bin" "$REPO/patches"
 
-for d in mango mangobar vibepanel hypr fuzzel waypaper flameshot satty; do
+for d in swayidle mango mangobar vibepanel hypr fuzzel waypaper flameshot satty; do
     [ -d "$HOME/.config/$d" ] || continue
     rm -rf "$REPO/config/$d"
     cp -rL "$HOME/.config/$d" "$REPO/config/$d"
@@ -21,7 +21,7 @@ BASE=$(git -C "$SRC" rev-parse HEAD)
 # pacchetti: solo quelli davvero installati
 PKGS="gtk4 gtk4-layer-shell libpulse networkmanager bluez upower rust git
 fuzzel hyprlock hyprpicker grim slurp flameshot jq wl-clipboard cliphist
-nwg-clipman awww waypaper swaybg swayidle brightnessctl polkit-gnome libnotify
+nwg-clipman awww waypaper swaybg swayidle qimgv brightnessctl xfce-polkit libnotify
 $(pacman -Qq | grep -iE '^(mango|scenefx)' || true)"
 : > "$REPO/packages.txt"
 : > "$REPO/VERSIONS.md"
