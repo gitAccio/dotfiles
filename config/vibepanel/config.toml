@@ -1,0 +1,45 @@
+[bar]
+position = "top"
+size = 30
+background_opacity = 0.0   # isole separate, come in mangobar
+border_radius = 30
+
+[widgets]
+left = ["workspaces", "mango_layout", "window_title"]
+center = ["clock"]
+right = ["tray", "custom-colorpicker", "custom-clipboard", "quick_settings-bluetooth", "quick_settings-wifi", "quick_settings-vpn", "memory", "quick_settings-audio", "quick_settings-luce", "battery", "notifications", "quick_settings-sessione"]
+background_opacity = 1.0
+border_radius = 20
+
+[widgets.workspaces]
+label_type = "index"
+
+[widgets.clock]
+format = "%H:%M"
+
+[widgets.custom-colorpicker]
+icon = "glyph:󰏘"
+tooltip = "Preleva colore"
+on_click = "hyprpicker -a"
+
+[widgets.custom-clipboard]
+icon = "glyph:󰅇"
+tooltip = "Appunti"
+on_click = "pkill -f '[b]in/nwg-clipman' || nwg-clipman"
+
+[widgets.custom-power]
+icon = "glyph:"
+tooltip = "Sessione"
+on_click = "vibepanel power-menu"
+
+[theme]
+mode = "dark"
+accent = "#cba6f7"
+
+[theme.typography]
+font_family = "ShureTechMono Nerd Font Propo"
+font_scale = 1
+
+
+[widgets.quick_settings-sessione]
+lock_command = "hyprlock"

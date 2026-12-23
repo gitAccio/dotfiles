@@ -1,0 +1,123 @@
+/* =========================================================
+ * mangobar style (only modules/properties this bar supports)
+ *
+ * Modules: bar / tags / layout / title / overview /
+ *          clock / cpu / mem / brightness / volume /
+ *          network / keymode / keyboardlayout / tray / custom-<name>
+ * Tag states: tags.active / tags.occupied / tags.urgent / tags.empty
+ * Network states: network.connected / network.disconnected /
+ *                 network.wifi / network.ethernet
+ * Properties: color / background / padding / margin / border-radius /
+ *             min-width / font-family / font-size / font-weight
+ * ========================================================= */
+
+/* ==================== Colori di sfondo (modifica solo questi) ==================== */
+
+/*
+================ PALETTE ================
+Temi disponibili:
+catppuccin
+catppuccin-frappe
+catppuccin-macchiato
+dracula
+everforest
+gruvbox
+kanagawa
+monokai
+nord
+onedark
+oxocarbon
+palenight
+rosepine
+rosepine-moon
+solarized-dark
+tokyonight
+tokyonight-moon
+tomorrow-night
+Per cambiare tema usa il comando: tema <nome>
+*/
+
+@import "/home/accio/.config/mangobar/themes/nord.css";
+
+/* ==================== Font ==================== */
+/* font-family / font-size / font-weight.
+ * The config.jsonc "font" value is the fallback when CSS sets no font. */
+* {
+    font-family: "ShureTechMono Nerd Font Propo";	/*font-family: "Maple Mono NF CN"; --trovi altri font in .locl/share/fonts*/
+    font-size: 18px;
+    font-weight: bold;
+}
+
+* {
+    color: #ebdbb2;
+    background-color: @bg-base;
+    padding: 0px 10px;
+    margin: 5px 1px;
+    border-radius: 10px;
+}
+
+#bar { background: none; margin: 5px 10px; }
+#bar.sel { background: none; }
+
+#tags { padding: 0px 13px; margin: 0px 2px; }
+#tags.active   { background-color: @bg-accent; color: #1b1a1a; }
+#tags.occupied { background-color: @bg-base;   color: #ebdbb2; }
+#tags.urgent   { background-color: @bg-alert;  color: #1b1a1a; }
+#tags.empty    { background-color: @bg-empty;  color: #ebdbb2; }
+
+/* Overview mode */
+
+
+#overview { background-color: @bg-overview; color: #1b1a1a; }
+
+/* Layout symbol */
+
+#layout { background-color: @bg-layout; color: #111111; min-width: 34px; margin: 5px 5px; }
+
+/* Window title */
+
+#title  { background-color: @bg-window; color: #111111; }
+
+/* Right-side system modules */
+
+#clock      { background-color: @bg-clock; color: #1b1a1a; }
+
+/* Date module (clock#date), separate from time */
+
+#clock.date { background-color: @bg-green; color: #1b1a1a; }
+#cpu        { padding: 0px 15px; background-color: @bg-clock; color: #1b1a1a; }
+#mem        { background-color: @bg-memory; color: #1b1a1a; }
+#brightness { background-color: @bg-brightness; color: #1b1a1a; }
+#volume     { background-color: @bg-volume; color: #1b1a1a; }
+
+/* Network link states: swap the icon/colors per connection type. */
+
+#network              { background-color: @bg-network;  color: #1b1a1a; }
+#network.wifi         { background-color: @bg-network; color: #1b1a1a; }
+#network.ethernet     { background-color: @bg-network;  color: #1b1a1a; }
+#network.disconnected { background-color: @bg-network;  color: #1b1a1a; }
+
+#keymode        { background-color: @bg-accent; color: #1b1a1a; }
+#keyboardlayout { background-color: @bg-title;  color: #1b1a1a; }
+
+
+/* Custom modules use #custom-<name> (e.g. custom/power -> #custom-power) */
+
+#custom-power { margin: 0px 5px; background-color: @bg-session; color: #000000; }
+#custom-clipboard     { background-color: @bg-clipboard;    color: #1b1a1a; }
+#custom-bluetooth     { background-color: @bg-bluetooth;    color: #1b1a1a; }
+#battery              { background-color: @bg-battery; color: #1b1a1a; }
+#hideclients          { background-color: @bg-hidden;  color: #1b1a1a; }
+#custom-notifications { background-color: @bg-notification; color: #1b1a1a; }
+#custom-colorpicker   { background-color: @bg-colorpick;    color: #1b1a1a; }
+
+#tray { background-color: @bg-tray; padding: 0px 15px; }
+
+menu {
+    background-color: @bg-empty;
+    border-color: #ebdbb2;
+    border-radius: 10px;
+    font-size: 14px;
+}
+menuitem { color: #ebdbb2; }
+menuitem:hover { color: #1b1a1a; background-color: @bg-green; }

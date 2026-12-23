@@ -1,0 +1,186 @@
+// mangobar config (JSONC).
+{
+    "layer": "top",
+    "height": 30,
+    "buffer-scale": 1,
+    // "scroll-interval": 100,
+    // "smooth-scrolling-threshold": 5.0,
+    // "sys-interval": 2,  // default refresh interval (seconds) for polled modules
+
+    "modules-left": [
+        "workspaces",
+        "layout",
+        "window"
+//		"custom/media"
+    ],
+    "modules-center": [
+        "clock#time"
+
+	],
+    "modules-right": [
+        "hideclients",
+        "tray",
+		"custom/colorpicker",
+		"custom/clipboard",
+		"custom/bluetooth",
+        "network",
+        // "keymode",
+        // "keyboardlayout",
+//        "cpu",
+        "memory",
+        "pulseaudio",
+        "backlight",
+        "battery",
+//        "clock#date",
+		"custom/notifications",
+        "custom/power"
+    ],
+
+    "workspaces": {
+        "hide-empty": true,
+        // "pinned": [1, 2],
+        // "tag-names": ["1", "2", "3", "编", "网"],
+        "overview-label": "OVERVIEW",
+        "on-click": "activate",
+        "on-click-right": "toggle"
+    },
+    "layout": {
+        "format": "{}"
+    },
+    "window": {
+        "format": "{}",
+		"max-length": 600
+        //"on-click": "bash ~/.config/mango/scripts/screenshot.sh",
+        //"on-click-right": "python /home/wrq/tool/ocr.py"
+    },
+    "keyboardlayout": {
+        "format": "{short}"
+    },
+    "network": {
+        // Placeholders: {ifname}/{} interface, {ipaddr}/{ip} IPv4 address,
+        // {ssid}/{essid}, {signal} icon, {strength}/{signal-percent} percent,
+        // {status}, {type}, {icon}, {down}/{up} (speed in format-alt)
+        "format": "{icon} {ifname}",
+        "format-wifi": "{signal} {ssid}",
+        "format-disconnected": "{icon}",
+        "icon-wifi": "󰖩",
+        "icon-ethernet": "󰈀",
+        "icon-disconnected": "󰖪",
+        "signal-icons": ["󰤯", "󰤟", "󰤢", "󰤥", "󰤨"],
+        "format-alt": "↓{down} ↑{up} {ipaddr}",
+        "interval": 2,  // seconds; omit to use the global "sys-interval"
+        "on-click-right": "noctalia msg panel-toggle control-center network"
+    },
+    "hideclients": {
+        "format": " {}"
+    },
+    "cpu": {
+        "format": " {load}%",
+        "on-click": "noctalia msg panel-toggle control-center system"
+        // "interval": 1  // seconds; omit to use the global "sys-interval"
+    },
+    "memory": {
+//        "format": " {}%",
+        "format": " {load}%",
+        "on-click": "noctalia msg panel-toggle control-center system"
+        // "interval": 5  // seconds; omit to use the global "sys-interval"
+    },
+    "backlight": {
+        "format": "{icon} {percent}%",
+        "icons": ["󰃚", "󰃛", "󰃜", "󰃝", "󰃞", "󰃟"],
+        "scroll-step": 2,
+        "on-click": "noctalia msg panel-toggle control-center monitor"
+    },
+    "pulseaudio": {
+        "format": "{icon} {volume}% {bt}",
+        "format-muted": "󰝟 {volume}% {bt}",
+        "icons": ["󰝟", "󰕿", "󰕾"],
+        // "icon-bluetooth": "󰂯",
+        "scroll-step": 5,
+        "max-volume": 150,
+        "on-click": "noctalia msg panel-toggle control-center audio"
+    },
+    "battery": {
+        "format": "{icon} {percent}% {ac}",
+        "icons": ["󰂎", "󰁺", "󰁻", "󰁼", "󰁽", "󰁾", "󰁿", "󰂀", "󰂁", "󰂂", "󰁹"],
+        "icon-charging": "󰂄",
+        "icon-full": "󰁹",
+        "icon-ac": "",
+        "on-click": "noctalia msg panel-toggle control-center power"
+        // "hide-on-ac": true
+    },
+    "clock#date": {
+        "format": " {:L%b%d·%A}"
+    },
+    "clock#time": {
+        "format": "{:L%H:%M}",	
+        //"format": " {:L%H:%M}",
+        "on-click": "noctalia msg panel-toggle control-center calendar"
+    },
+    "tray": {
+        "icon-size": 25,
+        "spacing": 10
+    },
+
+    "custom/power": {
+        "format": "",
+//        "on-click": "wlogout -C ~/.config/mango/wlogout/style.css -l ~/.config/mango/wlogout/layout -b 6 --protocol layer-shell",
+        "on-click": "noctalia msg panel-toggle session"
+//        "on-click-right": "sleep 0.1s && swaync-client -t -sw"
+    },
+
+// MIEI
+
+
+	"custom/clipboard": {
+		"exec": "echo 󰅇",
+		"format": "{}",
+		"on-click": "noctalia msg panel-toggle clipboard"
+	},
+	"custom/bluetooth": {
+		"exec": "~/.local/bin/bt-status",
+		"interval": 5,
+		"format": "{}",
+		"on-click": "noctalia msg panel-toggle control-center bluetooth",
+		"on-click-right": "noctalia msg bluetooth-toggle"
+	},
+	"custom/netspeed": {
+		"exec": "~/.local/bin/net-speed",
+		"interval": 2,
+		"format": "{}"
+	},
+	"custom/notifications": {
+		"exec": "echo 󰂚",
+		"format": "{}",
+    	"on-click": "noctalia msg panel-toggle control-center notifications"
+	},
+	"custom/colorpicker": {
+		"exec": "echo 󰏘",
+		"format": "{}",
+		"on-click": "noctalia msg color-pick"
+	}
+
+/*
+	"custom/bluetooth": {
+		"exec": "echo 󰂯",
+		"format": "{}",
+		"on-click": "noctalia msg panel-toggle control-center bluetooth"
+	},
+	"pulseaudio#bt": {
+		"format": "{bt}",
+		"format-muted": "{bt}",
+		"icon-bluetooth": "󰂯",
+		"on-click": "noctalia msg panel-toggle control-center bluetooth"
+	}
+
+	"custom/media": {
+		"exec": "cat /tmp/mangobar-media",
+		"signal": 10,
+		"format": "{}",
+		"on-click": "noctalia msg media toggle",
+		"on-click-right": "noctalia msg panel-toggle control-center media",
+		"on-scroll-up": "noctalia msg media next",
+		"on-scroll-down": "noctalia msg media previous"
+	}
+*/
+}

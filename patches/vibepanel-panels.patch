@@ -1,0 +1,248 @@
+diff --git a/crates/vibepanel/src/widgets/mod.rs b/crates/vibepanel/src/widgets/mod.rs
+index 66a7a92..8366d0e 100644
+--- a/crates/vibepanel/src/widgets/mod.rs
++++ b/crates/vibepanel/src/widgets/mod.rs
+@@ -308,6 +308,47 @@ impl WidgetFactory {
+                 let edge_interaction = notifications.edge_interaction();
+                 Some(BuiltWidget::new(root, notifications).with_edge_interaction(edge_interaction))
+             }
++            name if name.starts_with("quick_settings-") => {
++                // Pannello dedicato: una sola funzione, con una finestra propria.
++                let app = gtk4::gio::Application::default()?
++                    .downcast::<gtk4::Application>()
++                    .ok()?;
++                let mut cfg = QuickSettingsConfig::from_entry(entry);
++                let c = &mut cfg.cards;
++                c.network = false;
++                c.bluetooth = false;
++                c.vpn = false;
++                c.idle_inhibitor = false;
++                c.updates = false;
++                c.audio = false;
++                c.mic = false;
++                c.brightness = false;
++                c.power = false;
++                match name.strip_prefix("quick_settings-") {
++                    Some("wifi") => c.network = true,
++                    Some("bluetooth") => c.bluetooth = true,
++                    Some("vpn") => c.vpn = true,
++                    Some("audio") => (c.audio, c.mic) = (true, true),
++                    Some("luce") => c.brightness = true,
++                    Some("sessione") => c.power = true,
++                    _ => {
++                        warn!("pannello sconosciuto: {name}");
++                        return None;
++                    }
++                }
++                let handle = QuickSettingsWindowHandle::new(app, cfg.clone());
++                crate::popover_registry::register(
++                    name,
++                    std::rc::Rc::new(handle.clone())
++                        as std::rc::Rc<dyn crate::popover_registry::PopoverToggleable>,
++                );
++                let widget = QuickSettingsWidget::new(cfg, handle);
++                let root = widget.widget().clone().upcast::<Widget>();
++                // classe propria per il CSS, es. .quick-settings-wifi
++                root.add_css_class(&name.replace('_', "-"));
++                let edge_interaction = widget.edge_interaction();
++                Some(BuiltWidget::new(root, widget).with_edge_interaction(edge_interaction))
++            }
+             "quick_settings" => {
+                 let cfg = QuickSettingsConfig::from_entry(entry);
+ 
+diff --git a/crates/vibepanel/src/widgets/quick_settings/bar_widget.rs b/crates/vibepanel/src/widgets/quick_settings/bar_widget.rs
+index 990ac85..5195e07 100644
+--- a/crates/vibepanel/src/widgets/quick_settings/bar_widget.rs
++++ b/crates/vibepanel/src/widgets/quick_settings/bar_widget.rs
+@@ -251,6 +251,16 @@ impl QuickSettingsWidget {
+ 
+         // Build icons only for enabled cards (order: Audio, Bluetooth, Wi-Fi, VPN)
+         // Audio icon
++        // Idem per la sessione.
++        if cards.power && !(cards.audio || cards.network || cards.bluetooth) {
++            base.add_icon("system-shutdown-symbolic", &[icon::ICON, icon::TEXT]);
++        }
++
++        // La luminosita' da sola non avrebbe nessuna icona in barra.
++        if cards.brightness && !(cards.audio || cards.network || cards.bluetooth) {
++            base.add_icon("display-brightness-symbolic", &[icon::ICON, icon::TEXT]);
++        }
++
+         if cards.audio {
+             let volume_scroll_step = cfg.audio_scroll_percentage;
+             let audio_snapshot = AudioService::global().current();
+@@ -388,6 +398,22 @@ impl QuickSettingsWidget {
+             wifi_icon.widget().set_hexpand(true);
+             base.content().append(wifi_icon.widget());
+ 
++            // Pannello solo rete: nome della rete accanto all'icona.
++            if !(cards.audio || cards.bluetooth || cards.vpn || cards.brightness || cards.power) {
++                wifi_icon.widget().set_hexpand(false);
++                let name = base.add_label(snapshot.active_ssid(), &[]);
++                name.set_max_width_chars(20);
++                name.set_ellipsize(gtk4::pango::EllipsizeMode::End);
++                name.set_visible(snapshot.active_ssid().is_some());
++                let weak = name.downgrade();
++                NetworkService::global().connect(move |snapshot| {
++                    if let Some(name) = weak.upgrade() {
++                        name.set_text(snapshot.active_ssid().unwrap_or(""));
++                        name.set_visible(snapshot.active_ssid().is_some());
++                    }
++                });
++            }
++
+             if !wifi_enabled && !wired_connected {
+                 wifi_icon.add_css_class(qs::WIFI_DISABLED_ICON);
+             }
+diff --git a/crates/vibepanel/src/widgets/quick_settings/window.rs b/crates/vibepanel/src/widgets/quick_settings/window.rs
+index cbb1f00..9690208 100644
+--- a/crates/vibepanel/src/widgets/quick_settings/window.rs
++++ b/crates/vibepanel/src/widgets/quick_settings/window.rs
+@@ -163,7 +163,23 @@ fn rebuild_card_rows(grid: &GtkBox, cards: &[ToggleCardInfo]) {
+                 card.expander_handler.replace(Some(handler));
+             }
+         }
+-        if chunk.len() == 1 {
++        // Scheda unica: tutta la larghezza e sezione gia' aperta.
++        let solo = visible.len() == 1;
++        if solo
++            && let (Some(button), Some(revealer)) = (&chunk[0].expander_button, &chunk[0].revealer)
++        {
++            button.set_visible(false);
++            let (button, revealer) = (button.clone(), revealer.clone());
++            row.connect_map(move |_| {
++                let (button, revealer) = (button.clone(), revealer.clone());
++                glib::idle_add_local_once(move || {
++                    if !revealer.reveals_child() {
++                        button.emit_clicked();
++                    }
++                });
++            });
++        }
++        if chunk.len() == 1 && !solo {
+             row.append(&GtkBox::new(Orientation::Horizontal, 0));
+         }
+         grid.append(&row);
+@@ -514,6 +530,21 @@ impl QuickSettingsWindow {
+         // Build enabled cards
+         if cfg.network {
+             let (card, revealer, expander_button) = Self::build_network_card(qs);
++            let solo = !(cfg.bluetooth
++                || cfg.vpn
++                || cfg.idle_inhibitor
++                || cfg.updates
++                || cfg.audio
++                || cfg.mic
++                || cfg.brightness
++                || cfg.power);
++            if solo && let Some(list) = revealer.child() {
++                revealer.set_child(None::<&gtk4::Widget>);
++                let body = GtkBox::new(Orientation::Vertical, 8);
++                body.append(&net_stats());
++                body.append(&list);
++                revealer.set_child(Some(&body));
++            }
+             toggle_cards.push(ToggleCardInfo {
+                 expander_handler: RefCell::new(None),
+                 card,
+@@ -612,8 +643,28 @@ impl QuickSettingsWindow {
+             });
+         }
+ 
++        // Pannelli senza schede (audio, luminosita'): aggiungono un titolo.
++        let sliders_only = !(cfg.network
++            || cfg.bluetooth
++            || cfg.vpn
++            || cfg.idle_inhibitor
++            || cfg.updates
++            || cfg.power);
++        if sliders_only {
++            let title = Label::new(Some(if cfg.audio { "Audio" } else { "Luminosità" }));
++            title.set_xalign(0.0);
++            title.set_margin_start(12);
++            title.set_margin_top(8);
++            title.set_margin_bottom(8);
++            content.append(&title);
++        }
++
+         if cfg.audio {
+             let (audio_row, audio_revealer, audio_hint_label) = Self::build_audio_section(qs);
++            if sliders_only {
++                let revealer = audio_revealer.clone();
++                content.connect_map(move |_| revealer.set_reveal_child(true));
++            }
+             audio_row.set_margin_top(AUDIO_SECTION_TOP_MARGIN);
+             content.append(&audio_row);
+             content.append(&audio_hint_label);
+@@ -1843,3 +1894,71 @@ impl Dismissible for QuickSettingsDismissible {
+             .is_some_and(|w| w.logically_open.get())
+     }
+ }
++
++/// IP locale: connettere un socket UDP non invia pacchetti.
++fn local_ip() -> Option<String> {
++    let s = std::net::UdpSocket::bind("0.0.0.0:0").ok()?;
++    s.connect("192.0.2.1:9").ok()?;
++    Some(s.local_addr().ok()?.ip().to_string())
++}
++
++/// Byte ricevuti e inviati dall'interfaccia della rotta predefinita.
++fn traffic() -> Option<(u64, u64)> {
++    let routes = std::fs::read_to_string("/proc/net/route").ok()?;
++    let iface = routes.lines().skip(1).find_map(|l| {
++        let mut f = l.split_whitespace();
++        let name = f.next()?;
++        (f.next()? == "00000000").then(|| name.to_string())
++    })?;
++    let dev = std::fs::read_to_string("/proc/net/dev").ok()?;
++    let data = dev.lines().find_map(|l| {
++        let (name, data) = l.split_once(':')?;
++        (name.trim() == iface).then_some(data)
++    })?;
++    let n: Vec<u64> = data
++        .split_whitespace()
++        .filter_map(|v| v.parse().ok())
++        .collect();
++    Some((*n.first()?, *n.get(8)?))
++}
++
++fn speed(bytes: u64) -> String {
++    if bytes >= 1_000_000 {
++        format!("{:.1} MB/s", bytes as f64 / 1e6)
++    } else {
++        format!("{} KB/s", bytes / 1000)
++    }
++}
++
++/// Riga con IP e velocita', aggiornata solo mentre e' visibile.
++fn net_stats() -> gtk4::Label {
++    let label = gtk4::Label::new(Some("IP …"));
++    label.set_xalign(0.0);
++    label.set_margin_start(12);
++    label.set_margin_top(8);
++    let weak = label.downgrade();
++    let mut last: Option<(u64, u64)> = None;
++    glib::timeout_add_seconds_local(1, move || {
++        let Some(label) = weak.upgrade() else {
++            return glib::ControlFlow::Break;
++        };
++        if !label.is_mapped() {
++            last = None;
++            return glib::ControlFlow::Continue;
++        }
++        let now = traffic();
++        let (down, up) = match (last, now) {
++            (Some(a), Some(b)) => (b.0.saturating_sub(a.0), b.1.saturating_sub(a.1)),
++            _ => (0, 0),
++        };
++        last = now;
++        label.set_text(&format!(
++            "IP {}\n↓ {}    ↑ {}",
++            local_ip().unwrap_or_else(|| "—".into()),
++            speed(down),
++            speed(up)
++        ));
++        glib::ControlFlow::Continue
++    });
++    label
++}

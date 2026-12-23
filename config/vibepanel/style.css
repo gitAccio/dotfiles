@@ -1,0 +1,33 @@
+/* Stessi temi di mangobar */
+@import "/home/accio/.config/mangobar/themes/nord.css";
+
+.widget { font-weight: normal; }
+
+.widget.workspaces    { background-color: @bg-base; }
+.widget.mango-layout  { background-color: @bg-layout; }
+.widget.window-title  { background-color: @bg-window; }
+.widget.clock         { background-color: @bg-clock; }
+.widget.tray          { background-color: @bg-tray; }
+.widget.custom-colorpicker { background-color: @bg-colorpick; }
+.widget.custom-clipboard   { background-color: @bg-clipboard; }
+.widget.quick-settings               { background-color: @bg-volume; }
+.quick-settings-wifi > .widget       { background-color: @bg-network; }
+.quick-settings-bluetooth > .widget  { background-color: @bg-bluetooth; }
+.quick-settings-vpn > .widget        { background-color: @bg-clipboard; }
+.quick-settings-audio > .widget      { background-color: @bg-volume; }
+.quick-settings-luce > .widget       { background-color: @bg-brightness; }
+.widget.memory        { background-color: @bg-memory; }
+.widget.battery       { background-color: @bg-battery; }
+.widget.notifications { background-color: @bg-notification; }
+.widget.custom-power  { background-color: @bg-session; }
+
+/* testo scuro sui fondi chiari */
+.widget.mango-layout *, .widget.window-title *, .widget.clock *, .widget.tray > label,
+.widget.custom-colorpicker *, .widget.custom-clipboard *, .widget.quick-settings *,
+.widget.memory *, .widget.battery *, .widget.notifications *, .widget.custom-power * {
+    color: #1b1a1a;
+}
+
+.workspace-indicator        { color: #ebdbb2; }
+.workspace-indicator.active { background-color: @bg-accent; color: #1b1a1a; }
+.workspace-indicator.urgent { background-color: @bg-alert;  color: #1b1a1a; }.quick-settings-sessione > .widget { background-color: @bg-session; }
