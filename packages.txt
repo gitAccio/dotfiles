@@ -15,7 +15,7 @@ flameshot
 jq
 wl-clipboard
 cliphist
-nwg-clipman
+rsclip-bin
 waypaper
 swaybg
 swayidle

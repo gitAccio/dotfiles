@@ -6,7 +6,7 @@ REPO="$HOME/dotfiles"
 SRC="$HOME/vibepanel-wifi"
 mkdir -p "$REPO/config" "$REPO/bin" "$REPO/patches"
 
-for d in swayidle mango mangobar vibepanel hypr fuzzel waypaper flameshot satty; do
+for d in rsclip swayidle mango mangobar vibepanel hypr fuzzel waypaper flameshot satty; do
     [ -d "$HOME/.config/$d" ] || continue
     rm -rf "$REPO/config/$d"
     cp -rL "$HOME/.config/$d" "$REPO/config/$d"
@@ -21,7 +21,7 @@ BASE=$(git -C "$SRC" rev-parse HEAD)
 # pacchetti: solo quelli davvero installati
 PKGS="gtk4 gtk4-layer-shell libpulse networkmanager bluez upower rust git
 fuzzel hyprlock hyprpicker grim slurp flameshot jq wl-clipboard cliphist
-nwg-clipman awww waypaper swaybg swayidle qimgv brightnessctl xfce-polkit libnotify
+rsclip-bin awww waypaper swaybg swayidle qimgv brightnessctl xfce-polkit libnotify
 $(pacman -Qq | grep -iE '^(mango|scenefx)' || true)"
 : > "$REPO/packages.txt"
 : > "$REPO/VERSIONS.md"
@@ -42,7 +42,7 @@ paru -S --needed - < packages.txt
 
 backup="$HOME/.config-backup-$(date +%F_%H%M%S)"
 mkdir -p "$backup" "$HOME/.config" "$HOME/.local/bin" "$HOME/Immagini"
-for d in config/*; do
+for d in rsclip config/*; do
     name=$(basename "$d")
     [ -e "$HOME/.config/$name" ] && mv "$HOME/.config/$name" "$backup/"
     cp -r "$d" "$HOME/.config/$name"

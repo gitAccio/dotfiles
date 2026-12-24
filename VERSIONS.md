@@ -15,7 +15,7 @@
 - jq 1.8.2-1.1
 - wl-clipboard 1:2.3.0-1.1
 - cliphist 1:0.7.0-2.1
-- nwg-clipman 0.2.8-2
+- rsclip-bin 0.1.26-1
 - waypaper 2.9-1
 - swaybg 1.2.2-1.1
 - swayidle 1.9.1-1.1

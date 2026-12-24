@@ -7,7 +7,7 @@ paru -S --needed - < packages.txt
 
 backup="$HOME/.config-backup-$(date +%F_%H%M%S)"
 mkdir -p "$backup" "$HOME/.config" "$HOME/.local/bin" "$HOME/Immagini"
-for d in config/*; do
+for d in rsclip config/*; do
     name=$(basename "$d")
     [ -e "$HOME/.config/$name" ] && mv "$HOME/.config/$name" "$backup/"
     cp -r "$d" "$HOME/.config/$name"

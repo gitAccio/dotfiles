@@ -25,7 +25,7 @@ on_click = "hyprpicker -a"
 [widgets.custom-clipboard]
 icon = "glyph:󰅇"
 tooltip = "Appunti"
-on_click = "pkill -f '[b]in/nwg-clipman' || nwg-clipman"
+on_click = "rsclip toggle"
 
 [widgets.custom-power]
 icon = "glyph:"
